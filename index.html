@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="บัญชีครอบครัว">
+<meta name="theme-color" content="#0d1b2a">
+<title>บัญชีครอบครัว</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#0d1b2a;--panel:#112233;--card:#1a2e42;--border:#1e3a50;
+  --blue:#2196f3;--pink:#e91e8c;--gold:#f5a623;--goldL:#ffd060;
+  --green:#4caf6e;--red:#e05c3a;--white:#eef4fb;--muted:#6b8fa8;
+}
+html,body{height:100%;background:var(--bg);color:var(--white);font-family:'Sarabun',sans-serif;overscroll-behavior:none;}
+body{display:flex;flex-direction:column;}
+.header{background:linear-gradient(135deg,#0a1628,#0d2744 60%,#0a3060);
+  padding:calc(env(safe-area-inset-top,0px)+14px) 16px 12px;
+  border-bottom:2px solid var(--gold);position:sticky;top:0;z-index:100;}
+.header-inner{display:flex;justify-content:space-between;align-items:center;}
+.h1{font-family:'Kanit',sans-serif;font-size:20px;font-weight:800;color:var(--goldL);}
+.hsub{color:var(--muted);font-size:11px;margin-top:2px;}
+.hamt{font-family:'Kanit',sans-serif;font-size:18px;font-weight:800;}
+.tabs{display:flex;background:var(--panel);border-bottom:1px solid var(--border);}
+.tab{flex:1;padding:12px 4px;text-align:center;font-size:12px;font-weight:700;
+  color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;touch-action:manipulation;}
+.tab.active{color:var(--goldL);border-bottom-color:var(--gold);background:rgba(245,166,35,.08);}
+.main{flex:1;overflow-y:auto;padding:14px;-webkit-overflow-scrolling:touch;
+  padding-bottom:calc(env(safe-area-inset-bottom,0px)+20px);}
+.sec{display:none;max-width:600px;margin:0 auto;}
+.sec.active{display:block;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:12px;}
+.stitle{font-family:'Kanit',sans-serif;font-size:16px;font-weight:700;color:var(--goldL);margin-bottom:12px;}
+
+/* WHO */
+.who-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.who-btn{padding:10px;border-radius:10px;border:2px solid var(--border);background:var(--panel);
+  text-align:center;cursor:pointer;touch-action:manipulation;}
+.who-btn.ah{border-color:var(--blue);background:rgba(33,150,243,.15);}
+.who-btn.aw{border-color:var(--pink);background:rgba(233,30,140,.15);}
+
+/* TYPE */
+.type-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+.tbtn{padding:10px;border-radius:8px;border:2px solid var(--border);background:var(--panel);
+  text-align:center;cursor:pointer;touch-action:manipulation;font-weight:700;font-size:13px;color:var(--muted);}
+.tbtn.ai{border-color:var(--green);background:rgba(76,175,110,.15);color:var(--green);}
+.tbtn.ae{border-color:var(--red);background:rgba(224,92,58,.15);color:var(--red);}
+
+/* CAT */
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+.cbtn{padding:5px 11px;border-radius:20px;border:1.5px solid var(--border);
+  background:var(--panel);font-size:12px;font-weight:700;cursor:pointer;touch-action:manipulation;color:var(--muted);}
+.cbtn.ac{border-color:var(--gold);background:rgba(245,166,35,.15);color:var(--goldL);}
+
+/* FORM */
+.fg{margin-bottom:10px;}
+.fg label{display:block;font-size:11px;color:var(--muted);font-weight:700;
+  text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;}
+.fg input{width:100%;background:#0a1628;border:1.5px solid var(--border);
+  border-radius:8px;padding:11px;color:var(--white);font-size:16px;
+  font-family:inherit;outline:none;-webkit-appearance:none;}
+
+/* CALCULATOR */
+.calc-screen{background:#0a1628;border:1.5px solid var(--border);border-radius:10px;
+  padding:10px 12px;margin-bottom:6px;}
+.calc-expr{font-size:12px;color:var(--muted);min-height:16px;text-align:right;
+  font-family:monospace;overflow-x:auto;white-space:nowrap;}
+.calc-val{font-family:'Kanit',sans-serif;font-size:32px;font-weight:800;color:var(--goldL);
+  text-align:right;overflow-x:auto;white-space:nowrap;}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:10px;}
+.ck{height:50px;display:flex;align-items:center;justify-content:center;
+  border-radius:8px;border:1px solid var(--border);background:var(--panel);
+  font-family:'Kanit',sans-serif;font-size:19px;font-weight:700;cursor:pointer;
+  touch-action:manipulation;color:var(--white);user-select:none;}
+.ck.op{color:var(--goldL);background:rgba(245,166,35,.1);}
+.ck.cl{color:var(--red);}
+.ck.eq{background:var(--green);color:#0d1b2a;border-color:var(--green);}
+.ck.s2{grid-column:span 2;}
+
+/* BTN */
+.btn{padding:13px;border:none;border-radius:8px;font-family:'Kanit',sans-serif;
+  font-size:15px;font-weight:700;cursor:pointer;width:100%;touch-action:manipulation;}
+.btn-gold{background:var(--gold);color:#0d1b2a;}
+.btn-dim{background:var(--border);color:var(--muted);}
+
+/* IMAGES */
+.img-grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px;}
+.imgw{position:relative;}
+.imgw img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:7px;display:block;}
+.imgw .xbtn{position:absolute;top:3px;right:3px;background:rgba(0,0,0,.7);
+  color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:11px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.thmbs{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;}
+.thmb{width:44px;height:44px;object-fit:cover;border-radius:6px;cursor:pointer;}
+.upload-btn{width:100%;padding:11px;background:#0a1628;border:1.5px dashed var(--border);
+  border-radius:8px;color:var(--muted);font-size:13px;cursor:pointer;font-family:inherit;touch-action:manipulation;}
+
+/* FILTER ROW */
+.frow{display:flex;gap:7px;margin-bottom:12px;overflow-x:auto;padding-bottom:3px;}
+.fbtn{padding:5px 13px;border-radius:20px;border:1.5px solid var(--border);
+  background:var(--panel);font-size:12px;font-weight:700;cursor:pointer;
+  touch-action:manipulation;color:var(--muted);white-space:nowrap;flex-shrink:0;}
+.fbtn.active{border-color:var(--gold);background:rgba(245,166,35,.15);color:var(--goldL);}
+
+/* SUMMARY CARDS */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.scard{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;}
+.scard .sl{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+.scard .sv{font-family:'Kanit',sans-serif;font-size:20px;font-weight:800;margin-top:2px;}
+.pcard{border-radius:12px;padding:14px;border:2px solid;}
+.pcard.ph{border-color:var(--blue);background:rgba(33,150,243,.08);}
+.pcard.pw{border-color:var(--pink);background:rgba(233,30,140,.08);}
+.pname{font-family:'Kanit',sans-serif;font-size:13px;font-weight:700;margin-bottom:6px;}
+.ph .pname{color:var(--blue);}
+.pw .pname{color:var(--pink);}
+.prow{display:flex;justify-content:space-between;font-size:12px;margin-bottom:2px;}
+.pbal{font-family:'Kanit',sans-serif;font-size:18px;font-weight:800;margin-top:5px;}
+
+/* SUBTABS */
+.stabs{display:flex;gap:8px;margin-bottom:12px;}
+.stab{flex:1;padding:8px;text-align:center;border-radius:8px;
+  border:1.5px solid var(--border);background:var(--panel);
+  font-size:13px;font-weight:700;cursor:pointer;touch-action:manipulation;color:var(--muted);}
+.stab.active{border-color:var(--gold);background:rgba(245,166,35,.15);color:var(--goldL);}
+
+/* CALENDAR */
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.cal-navbtn{background:var(--panel);border:1px solid var(--border);border-radius:8px;
+  color:var(--goldL);font-size:20px;font-weight:700;padding:5px 14px;
+  cursor:pointer;touch-action:manipulation;}
+.cal-title{font-family:'Kanit',sans-serif;font-size:16px;font-weight:700;color:var(--goldL);}
+.cal-wdays{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:3px;}
+.cal-wd{text-align:center;font-size:10px;color:var(--muted);font-weight:700;padding:3px 0;}
+.cal-cells{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+.cc{min-height:52px;border-radius:7px;background:var(--card);border:1px solid var(--border);
+  padding:4px 3px;display:flex;flex-direction:column;cursor:pointer;touch-action:manipulation;}
+.cc.empty{background:transparent;border:none;cursor:default;}
+.cc.today{border-color:var(--gold);border-width:2px;}
+.cc.sel{border-color:var(--goldL);border-width:2px;background:rgba(245,166,35,.12);}
+.cc-n{font-size:11px;font-weight:700;}
+.cc-e{font-size:9px;color:var(--red);font-weight:700;line-height:1.2;margin-top:1px;}
+.cc-i{font-size:9px;color:var(--green);font-weight:700;line-height:1.2;}
+.cal-leg{display:flex;gap:12px;justify-content:center;font-size:11px;color:var(--muted);margin:8px 0 14px;}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:3px;}
+
+/* DAY DETAIL */
+.dd{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px;}
+.dd-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.dd-date{font-family:'Kanit',sans-serif;font-weight:700;font-size:14px;color:var(--goldL);}
+.dd-tot{font-family:'Kanit',sans-serif;font-size:16px;font-weight:800;}
+.split2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;}
+.sp{background:#0a1628;border-radius:8px;padding:8px 10px;}
+.sp.sph .spn{color:var(--blue);}
+.sp.spw .spn{color:var(--pink);}
+.spn{font-size:11px;font-weight:700;margin-bottom:3px;}
+.spr{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);}
+.spr span:last-child{font-weight:700;}
+
+/* HIST */
+.hi{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;}
+.hi-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;}
+.mhdr{font-size:12px;font-weight:700;color:var(--gold);margin-bottom:8px;letter-spacing:1px;}
+.delbtn{margin-top:6px;background:transparent;border:1px solid var(--border);
+  color:var(--muted);border-radius:6px;padding:4px 10px;font-size:11px;cursor:pointer;touch-action:manipulation;}
+.wtag{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:20px;margin-right:3px;}
+.wtag.h{background:rgba(33,150,243,.2);color:var(--blue);}
+.wtag.w{background:rgba(233,30,140,.2);color:var(--pink);}
+.ctag{display:inline-block;font-size:11px;color:var(--muted);padding:2px 7px;
+  background:rgba(255,255,255,.05);border-radius:20px;}
+
+/* MONTH CARD */
+.mcard{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;}
+.prog{height:6px;background:var(--border);border-radius:99px;overflow:hidden;margin-top:5px;}
+.progb{height:100%;border-radius:99px;}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:20px;}
+
+/* MODAL */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:999;
+  display:flex;flex-direction:column;padding:14px;
+  padding-bottom:calc(env(safe-area-inset-bottom,0px)+14px);}
+.mbox{background:var(--card);border:1px solid var(--border);border-radius:14px;
+  flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.mhead{padding:13px 15px;border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;}
+.mhead .mt{font-family:'Kanit',sans-serif;font-weight:700;color:var(--goldL);font-size:15px;}
+.mhead .mx{background:transparent;border:none;color:var(--muted);font-size:24px;cursor:pointer;padding:0 4px;}
+.mbody{flex:1;overflow:hidden;}
+.mbody textarea{width:100%;height:100%;background:#0a1628;color:var(--white);
+  border:none;padding:10px 14px;font-family:monospace;font-size:11px;resize:none;outline:none;line-height:1.6;}
+.mfoot{padding:11px 14px;display:flex;gap:8px;}
+.mfoot .btn{flex:1;}
+
+/* IMG VIEWER */
+.iv{position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:1000;
+  display:flex;align-items:center;justify-content:center;padding:16px;}
+.iv img{max-width:100%;max-height:90vh;border-radius:10px;object-fit:contain;}
+.ivx{position:absolute;top:18px;right:18px;background:rgba(255,255,255,.15);
+  border:none;color:#fff;font-size:24px;border-radius:50%;width:40px;height:40px;cursor:pointer;}
+
+.banner{background:rgba(245,166,35,.1);border:1px solid var(--gold);border-radius:10px;
+  padding:11px 13px;margin-bottom:12px;font-size:12px;line-height:1.7;}
+.banner strong{color:var(--goldL);}
+.bx{float:right;cursor:pointer;color:var(--muted);font-size:16px;margin-left:8px;}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&family=Kanit:wght@600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="header">
+  <div class="header-inner">
+    <div><div class="h1">👫 บัญชีครอบครัว</div><div class="hsub">ผัว · เมีย · ออฟไลน์ได้</div></div>
+    <div style="text-align:right"><div style="font-size:10px;color:var(--muted)">คงเหลือเดือนนี้</div>
+      <div class="hamt" id="hbal">฿0</div></div>
+  </div>
+</div>
+<div class="tabs">
+  <div class="tab active" onclick="goTab('add',this)">✏️ บันทึก</div>
+  <div class="tab" onclick="goTab('hist',this)">📋 ประวัติ</div>
+  <div class="tab" onclick="goTab('sum',this)">📊 สรุป</div>
+</div>
+<div class="main">
+
+<!-- ADD -->
+<div class="sec active" id="tab-add">
+  <div id="bnr" class="banner">
+    <span class="bx" onclick="document.getElementById('bnr').style.display='none'">✕</span>
+    <strong>💡 ติดตั้งเป็นแอปบน iPhone</strong><br>
+    กด <strong>Share (□↑)</strong> → <strong>Add to Home Screen</strong> → Add
+  </div>
+  <div class="card">
+    <div class="stitle">✏️ บันทึกรายการ</div>
+
+    <div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px;">ของใคร</div>
+    <div class="who-row">
+      <div class="who-btn ah" id="wb-h" onclick="selWho('h')"><div style="font-size:26px">👨</div><div style="font-family:'Kanit',sans-serif;font-weight:700;color:var(--blue);font-size:14px">ผัว</div></div>
+      <div class="who-btn" id="wb-w" onclick="selWho('w')"><div style="font-size:26px">👩</div><div style="font-family:'Kanit',sans-serif;font-weight:700;color:var(--pink);font-size:14px">เมีย</div></div>
+    </div>
+
+    <div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px;">ประเภท</div>
+    <div class="type-row">
+      <div class="tbtn ai" id="tb-i" onclick="selType('i')">💚 รายรับ</div>
+      <div class="tbtn" id="tb-e" onclick="selType('e')">🔴 รายจ่าย</div>
+    </div>
+
+    <div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px;">หมวดหมู่</div>
+    <div class="cats" id="cats"></div>
+
+    <div class="fg"><label>📅 วันที่</label><input type="date" id="fdate"></div>
+
+    <div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">💰 จำนวนเงิน (฿)</div>
+    <div class="calc-screen">
+      <div class="calc-expr" id="cexpr">&nbsp;</div>
+      <div class="calc-val" id="cval">0</div>
+    </div>
+    <div class="calc-grid">
+      <div class="ck cl" onclick="ca('C')">C</div>
+      <div class="ck cl" onclick="ca('back')">⌫</div>
+      <div class="ck op" onclick="ca('%')">%</div>
+      <div class="ck op" onclick="ca('/')">÷</div>
+      <div class="ck" onclick="ca('7')">7</div>
+      <div class="ck" onclick="ca('8')">8</div>
+      <div class="ck" onclick="ca('9')">9</div>
+      <div class="ck op" onclick="ca('*')">×</div>
+      <div class="ck" onclick="ca('4')">4</div>
+      <div class="ck" onclick="ca('5')">5</div>
+      <div class="ck" onclick="ca('6')">6</div>
+      <div class="ck op" onclick="ca('-')">−</div>
+      <div class="ck" onclick="ca('1')">1</div>
+      <div class="ck" onclick="ca('2')">2</div>
+      <div class="ck" onclick="ca('3')">3</div>
+      <div class="ck op" onclick="ca('+')">+</div>
+      <div class="ck s2" onclick="ca('0')">0</div>
+      <div class="ck" onclick="ca('.')">.</div>
+      <div class="ck eq" onclick="ca('=')">=</div>
+    </div>
+
+    <div class="fg"><label>📝 หมายเหตุ</label><input type="text" id="fnote" placeholder="เช่น ค่าข้าวเที่ยง"></div>
+
+    <div class="fg">
+      <label>📷 แนบรูป (เลือกได้หลายรูป)</label>
+      <input type="file" accept="image/*" id="fimg" multiple style="display:none" onchange="pickImgs(this)">
+      <button class="upload-btn" onclick="document.getElementById('fimg').click()">📷 เลือกจากกล้อง / คลัง</button>
+      <div class="img-grid4" id="ipreview"></div>
+    </div>
+
+    <button class="btn btn-gold" onclick="addRec()">+ บันทึก</button>
+  </div>
+</div>
+
+<!-- HISTORY -->
+<div class="sec" id="tab-hist">
+  <div class="stitle">📋 ประวัติ</div>
+  <div class="frow">
+    <div class="fbtn active" onclick="setF('all',this)">ทั้งหมด</div>
+    <div class="fbtn" onclick="setF('h',this)">👨 ผัว</div>
+    <div class="fbtn" onclick="setF('w',this)">👩 เมีย</div>
+    <div class="fbtn" onclick="setF('i',this)">💚 รายรับ</div>
+    <div class="fbtn" onclick="setF('e',this)">🔴 รายจ่าย</div>
+  </div>
+  <div id="hlist"></div>
+</div>
+
+<!-- SUMMARY -->
+<div class="sec" id="tab-sum">
+  <div class="stitle">📊 สรุป</div>
+  <div class="stabs">
+    <div class="stab active" id="st-cal" onclick="setSV('cal')">📆 ปฏิทิน</div>
+    <div class="stab" id="st-mon" onclick="setSV('mon')">🗓️ รายเดือน</div>
+  </div>
+
+  <!-- CALENDAR VIEW -->
+  <div id="sv-cal">
+    <div class="cal-nav">
+      <div class="cal-navbtn" onclick="chMon(-1)">‹</div>
+      <div class="cal-title" id="cal-ttl"></div>
+      <div class="cal-navbtn" onclick="chMon(1)">›</div>
+    </div>
+    <div class="cal-wdays">
+      <div class="cal-wd">อา</div><div class="cal-wd">จ</div><div class="cal-wd">อ</div>
+      <div class="cal-wd">พ</div><div class="cal-wd">พฤ</div><div class="cal-wd">ศ</div><div class="cal-wd">ส</div>
+    </div>
+    <div class="cal-cells" id="cal-cells"></div>
+    <div class="cal-leg">
+      <span><span class="dot" style="background:var(--red)"></span>รายจ่าย</span>
+      <span><span class="dot" style="background:var(--green)"></span>รายรับ</span>
+    </div>
+    <div id="daydet"></div>
+
+    <div class="stitle">📊 สรุปเดือน <span id="mon-label"></span></div>
+    <div class="g2">
+      <div class="pcard ph"><div class="pname">👨 ผัว</div>
+        <div class="prow"><span style="color:var(--muted)">รายรับ</span><span id="hi" style="color:var(--green)">฿0</span></div>
+        <div class="prow"><span style="color:var(--muted)">รายจ่าย</span><span id="he" style="color:var(--red)">฿0</span></div>
+        <div class="pbal" id="hb" style="color:var(--blue)">฿0</div>
+      </div>
+      <div class="pcard pw"><div class="pname">👩 เมีย</div>
+        <div class="prow"><span style="color:var(--muted)">รายรับ</span><span id="wi" style="color:var(--green)">฿0</span></div>
+        <div class="prow"><span style="color:var(--muted)">รายจ่าย</span><span id="we" style="color:var(--red)">฿0</span></div>
+        <div class="pbal" id="wb" style="color:var(--pink)">฿0</div>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="scard" style="border-top:3px solid var(--green)"><div class="sl">รายรับรวม</div><div class="sv" id="ti" style="color:var(--green)">฿0</div></div>
+      <div class="scard" style="border-top:3px solid var(--red)"><div class="sl">รายจ่ายรวม</div><div class="sv" id="te" style="color:var(--red)">฿0</div></div>
+      <div class="scard" id="tb-card" style="border-top:3px solid var(--green)"><div class="sl">คงเหลือ</div><div class="sv" id="tb">฿0</div></div>
+      <div class="scard" style="border-top:3px solid var(--goldL)"><div class="sl">รายการ</div><div class="sv" id="tc" style="color:var(--goldL)">0</div></div>
+    </div>
+  </div>
+
+  <!-- MONTHLY VIEW -->
+  <div id="sv-mon" style="display:none">
+    <div id="monlist"></div>
+  </div>
+
+  <div class="stitle">💾 สำรองข้อมูล</div>
+  <button class="btn btn-gold" onclick="openCSV()" style="margin-bottom:6px">📋 ดูและคัดลอก CSV</button>
+  <div style="font-size:11px;color:var(--muted);text-align:center;margin-bottom:20px">คัดลอกแล้วนำไปวางใน Google Sheets</div>
+</div>
+
+</div><!-- end main -->
+
+<!-- IMG VIEWER -->
+<div class="iv" id="iv" style="display:none" onclick="closeIV()">
+  <button class="ivx" onclick="closeIV()">✕</button>
+  <img id="iv-img" src="" alt="">
+</div>
+
+<!-- CSV MODAL -->
+<div class="modal" id="csv-modal" style="display:none">
+  <div class="mbox">
+    <div class="mhead"><div class="mt">📋 ข้อมูล CSV</div><button class="mx" onclick="closeCSV()">✕</button></div>
+    <div style="font-size:12px;color:var(--muted);padding:9px 14px">กดคัดลอก → เปิด Google Sheets → วาง</div>
+    <div class="mbody"><textarea id="csv-ta" readonly></textarea></div>
+    <div class="mfoot">
+      <button class="btn btn-gold" id="cbtn" onclick="copyCSV()" style="flex:2">📋 คัดลอกทั้งหมด</button>
+      <button class="btn btn-dim" onclick="closeCSV()" style="flex:1">ปิด</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Storage ──────────────────────────────────────────────────────────────
+const SK = "fam-v4";
+const load = () => { try{return JSON.parse(localStorage.getItem(SK)||"[]")}catch{return[]} };
+const save = r => localStorage.setItem(SK, JSON.stringify(r));
+let recs = load();
+
+// ── Helpers ───────────────────────────────────────────────────────────────
+const fmt  = v => Number(v||0).toLocaleString("th-TH",{maximumFractionDigits:0});
+const fmtS = v => v>=1000 ? Math.round(v/1000)+"k" : fmt(v);
+const today = () => new Date().toISOString().slice(0,10);
+const THD = iso => new Date(iso+"T00:00:00").toLocaleDateString("th-TH",{day:"numeric",month:"short",year:"2-digit",weekday:"short"});
+const THDS = iso => new Date(iso+"T00:00:00").toLocaleDateString("th-TH",{day:"numeric",month:"short",year:"2-digit"});
+const MO = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+const tMon = k => { const[y,m]=k.split("-"); return MO[+m-1]+" "+y; };
+
+const CATS = {
+  i:["เงินเดือน","ค้าขาย","โบนัส","รายได้เสริม","อื่นๆ"],
+  e:["อาหาร","เดินทาง","ค่าน้ำไฟ","ช้อปปิ้ง","สุขภาพ","ลูก","บันเทิง","อื่นๆ"]
+};
+
+let sWho="h", sType="i", sCat="เงินเดือน", filt="all", sv="cal";
+let pImgs=[];
+const n = new Date();
+let cY=n.getFullYear(), cM=n.getMonth();
+let selDay=null;
+let pdel=null;
+
+document.getElementById("fdate").value = today();
+renderCats(); updHeader();
+
+// ── CALCULATOR ─────────────────────────────────────────────────────────────
+// Shunting-yard for proper operator precedence: * / before + -
+let cToks=[], cCur="0", cDone=false;
+
+function updCalc(){
+  document.getElementById("cval").textContent = cCur;
+  const e = cToks.map(t=>t==="*"?"×":t==="/"?"÷":t).join(" ");
+  document.getElementById("cexpr").innerHTML = e||"&nbsp;";
+}
+
+function ca(k){
+  if(k==="C"){ cToks=[];cCur="0";cDone=false;updCalc();return; }
+  if(k==="back"){
+    if(cDone){cToks=[];cCur="0";cDone=false;updCalc();return;}
+    cCur=cCur.length>1?cCur.slice(0,-1):"0";
+    updCalc();return;
+  }
+  if(k==="."){
+    if(cDone){cToks=[];cCur="0.";cDone=false;updCalc();return;}
+    if(!cCur.includes("."))cCur+=".";
+    updCalc();return;
+  }
+  if(/\d/.test(k)){
+    if(cDone){cToks=[];cCur=k;cDone=false;updCalc();return;}
+    cCur=(cCur==="0"&&k!=="0")?k:(cCur==="0"&&k==="0")?"0":cCur+k;
+    updCalc();return;
+  }
+  if(k==="%"){
+    cCur=String(parseFloat(cCur)/100);
+    updCalc();return;
+  }
+  if(["+","-","*","/"].includes(k)){
+    if(cDone){cToks=[cCur];cDone=false;}
+    else cToks.push(cCur);
+    // replace previous trailing operator
+    if(cToks.length>=2&&["+","-","*","/"].includes(cToks[cToks.length-1])){
+      cToks[cToks.length-1]=k;
+    } else {
+      cToks.push(k);
+    }
+    cCur="0";
+    updCalc();return;
+  }
+  if(k==="="){
+    if(!cDone)cToks.push(cCur);
+    const r=evalToks([...cToks]);
+    cCur=fmtR(r);
+    cToks=[];cDone=true;
+    updCalc();return;
+  }
+}
+
+function fmtR(v){
+  if(!isFinite(v))return"0";
+  return String(Math.round(v*100)/100);
+}
+
+// Proper order of operations: parse into numbers/operators, handle * / first
+function evalToks(toks){
+  if(!toks.length)return 0;
+  // separate nums and ops
+  const nums=[], ops=[];
+  nums.push(parseFloat(toks[0])||0);
+  for(let i=1;i<toks.length;i+=2){
+    ops.push(toks[i]);
+    nums.push(parseFloat(toks[i+1])||0);
+  }
+  // First pass: * and /
+  let i=0;
+  while(i<ops.length){
+    if(ops[i]==="*"||ops[i]==="/"){
+      const res=ops[i]==="*"?nums[i]*nums[i+1]:(nums[i+1]!==0?nums[i]/nums[i+1]:0);
+      nums.splice(i,2,res);
+      ops.splice(i,1);
+    } else i++;
+  }
+  // Second pass: + and -
+  let total=nums[0];
+  for(let j=0;j<ops.length;j++){
+    total+=(ops[j]==="-"?-1:1)*nums[j+1];
+  }
+  return total;
+}
+
+function getCalcVal(){
+  if(cDone)return parseFloat(cCur)||0;
+  if(cToks.length===0)return parseFloat(cCur)||0;
+  return evalToks([...cToks,cCur]);
+}
+
+// ── Form state ─────────────────────────────────────────────────────────────
+function selWho(w){
+  sWho=w;
+  document.getElementById("wb-h").className="who-btn"+(w==="h"?" ah":"");
+  document.getElementById("wb-w").className="who-btn"+(w==="w"?" aw":"");
+}
+function selType(t){
+  sType=t;
+  document.getElementById("tb-i").className="tbtn"+(t==="i"?" ai":"");
+  document.getElementById("tb-e").className="tbtn"+(t==="e"?" ae":"");
+  sCat=CATS[t][0]; renderCats();
+}
+function renderCats(){
+  document.getElementById("cats").innerHTML=CATS[sType].map(c=>
+    `<div class="cbtn${c===sCat?" ac":""}" onclick="sCat='${c}';renderCats()">${c}</div>`
+  ).join("");
+}
+
+// ── Images ──────────────────────────────────────────────────────────────────
+function pickImgs(inp){
+  Array.from(inp.files).forEach(f=>{
+    if(f.size>3*1024*1024)return;
+    const r=new FileReader();
+    r.onload=e=>{pImgs.push(e.target.result);renderPrev();};
+    r.readAsDataURL(f);
+  });
+}
+function renderPrev(){
+  document.getElementById("ipreview").innerHTML=pImgs.map((s,i)=>
+    `<div class="imgw"><img src="${s}"><button class="xbtn" onclick="pImgs.splice(${i},1);renderPrev()">✕</button></div>`
+  ).join("");
+}
+function openIV(src){ document.getElementById("iv-img").src=src; document.getElementById("iv").style.display="flex"; }
+function closeIV(){ document.getElementById("iv").style.display="none"; }
+
+// ── Add record ──────────────────────────────────────────────────────────────
+function addRec(){
+  const date=document.getElementById("fdate").value;
+  const amt=getCalcVal();
+  if(!date||!amt){alert("กรุณากรอกวันที่และจำนวนเงิน");return;}
+  recs.unshift({id:Date.now(),date,who:sWho,type:sType,cat:sCat,
+    amount:amt,note:document.getElementById("fnote").value,imgs:[...pImgs]});
+  save(recs);
+  cToks=[];cCur="0";cDone=false;updCalc();
+  document.getElementById("fnote").value="";
+  document.getElementById("fdate").value=today();
+  document.getElementById("fimg").value="";
+  pImgs=[];renderPrev();
+  updHeader();
+  goTabD("hist");
+}
+
+// ── Tabs ───────────────────────────────────────────────────────────────────
+function goTab(id,el){
+  document.querySelectorAll(".sec").forEach(s=>s.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  document.getElementById("tab-"+id).classList.add("active");
+  el.classList.add("active");
+  if(id==="hist")renderHist();
+  if(id==="sum"){renderCal();renderMonSum();}
+}
+function goTabD(id){
+  document.querySelectorAll(".sec").forEach(s=>s.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach((t,i)=>{t.classList.remove("active");if(["add","hist","sum"][i]===id)t.classList.add("active");});
+  document.getElementById("tab-"+id).classList.add("active");
+  if(id==="hist")renderHist();
+  if(id==="sum"){renderCal();renderMonSum();}
+}
+
+// ── Summary view toggle ─────────────────────────────────────────────────────
+function setSV(v){
+  sv=v;
+  document.getElementById("st-cal").classList.toggle("active",v==="cal");
+  document.getElementById("st-mon").classList.toggle("active",v==="mon");
+  document.getElementById("sv-cal").style.display=v==="cal"?"block":"none";
+  document.getElementById("sv-mon").style.display=v==="mon"?"block":"none";
+  if(v==="mon")renderMonthly();
+}
+
+// ── History ────────────────────────────────────────────────────────────────
+function setF(f,el){
+  filt=f;
+  document.querySelectorAll(".fbtn").forEach(b=>b.classList.remove("active"));
+  el.classList.add("active");
+  renderHist();
+}
+function renderHist(){
+  let rs=[...recs];
+  if(filt==="h")rs=rs.filter(r=>r.who==="h");
+  else if(filt==="w")rs=rs.filter(r=>r.who==="w");
+  else if(filt==="i")rs=rs.filter(r=>r.type==="i");
+  else if(filt==="e")rs=rs.filter(r=>r.type==="e");
+  const c=document.getElementById("hlist");
+  if(!rs.length){c.innerHTML='<div class="card" style="text-align:center;color:var(--muted);padding:32px">ยังไม่มีรายการ</div>';return;}
+  const bm={};
+  rs.forEach(r=>{const k=r.date.slice(0,7);(bm[k]||(bm[k]=[])).push(r);});
+  c.innerHTML=Object.keys(bm).sort().reverse().map(mk=>`
+    <div class="mhdr">📅 ${tMon(mk)}</div>
+    ${[...bm[mk]].sort((a,b)=>b.date.localeCompare(a.date)).map(r=>`
+      <div class="hi">
+        <div class="hi-top">
+          <div>
+            <div style="font-weight:700;font-size:13px">${THDS(r.date)}</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px">
+              <span class="wtag ${r.who}">${r.who==="h"?"👨 ผัว":"👩 เมีย"}</span>
+              <span class="ctag">${r.cat}</span>
+            </div>
+            ${r.note?`<div style="font-size:12px;color:var(--muted);margin-top:2px">${r.note}</div>`:""}
+            ${r.imgs&&r.imgs.length?`<div class="thmbs">${r.imgs.map(s=>`<img class="thmb" src="${s}" onclick="openIV('${s.replace(/'/g,"\\'")}' )">`).join("")}</div>`:""}
+          </div>
+          <div style="text-align:right">
+            <div style="font-family:'Kanit',sans-serif;font-size:17px;font-weight:800;color:${r.type==="i"?"var(--green)":"var(--red)"}">
+              ${r.type==="i"?"+":"-"}฿${fmt(r.amount)}
+            </div>
+            <div style="font-size:11px;color:var(--muted)">${r.type==="i"?"รายรับ":"รายจ่าย"}</div>
+          </div>
+        </div>
+        <button class="delbtn" id="d${r.id}" onclick="del(${r.id})">🗑 ลบ</button>
+      </div>`).join("")}`).join("");
+}
+
+function del(id){
+  if(pdel===id){recs=recs.filter(r=>r.id!==id);save(recs);updHeader();renderHist();pdel=null;}
+  else{
+    if(pdel){const o=document.getElementById("d"+pdel);if(o)o.textContent="🗑 ลบ";}
+    pdel=id;
+    const b=document.getElementById("d"+id);if(b)b.textContent="⚠️ กดอีกครั้งยืนยัน";
+  }
+}
+
+// ── CALENDAR ──────────────────────────────────────────────────────────────
+function chMon(d){cM+=d;if(cM<0){cM=11;cY--;}if(cM>11){cM=0;cY++;}selDay=null;renderCal();renderMonSum();}
+
+function dtot(ds){
+  const r=recs.filter(r=>r.date===ds);
+  return{exp:r.filter(x=>x.type==="e").reduce((a,x)=>a+x.amount,0),
+         inc:r.filter(x=>x.type==="i").reduce((a,x)=>a+x.amount,0),recs:r};
+}
+
+function renderCal(){
+  const mm=String(cM+1).padStart(2,"0");
+  document.getElementById("cal-ttl").textContent=MO[cM]+" "+cY;
+  document.getElementById("mon-label").textContent=MO[cM]+" "+cY;
+  const fd=new Date(cY,cM,1).getDay();
+  const dim=new Date(cY,cM+1,0).getDate();
+  const tod=today();
+  let h="";
+  for(let i=0;i<fd;i++)h+='<div class="cc empty"></div>';
+  for(let d=1;d<=dim;d++){
+    const ds=`${cY}-${mm}-${String(d).padStart(2,"0")}`;
+    const{exp,inc}=dtot(ds);
+    h+=`<div class="cc${ds===tod?" today":""}${ds===selDay?" sel":""}" onclick="selD('${ds}')">
+      <div class="cc-n">${d}</div>
+      ${exp>0?`<div class="cc-e">-${fmtS(exp)}</div>`:""}
+      ${inc>0?`<div class="cc-i">+${fmtS(inc)}</div>`:""}
+    </div>`;
+  }
+  document.getElementById("cal-cells").innerHTML=h;
+  if(selDay)renderDD(selDay);
+  else document.getElementById("daydet").innerHTML="";
+}
+
+function selD(ds){selDay=(selDay===ds)?null:ds;renderCal();}
+
+function renderDD(ds){
+  const{exp,inc,recs:dr}=dtot(ds);
+  const hE=dr.filter(r=>r.who==="h"&&r.type==="e").reduce((a,r)=>a+r.amount,0);
+  const hI=dr.filter(r=>r.who==="h"&&r.type==="i").reduce((a,r)=>a+r.amount,0);
+  const wE=dr.filter(r=>r.who==="w"&&r.type==="e").reduce((a,r)=>a+r.amount,0);
+  const wI=dr.filter(r=>r.who==="w"&&r.type==="i").reduce((a,r)=>a+r.amount,0);
+  const bal=inc-exp;
+  document.getElementById("daydet").innerHTML=`
+    <div class="dd">
+      <div class="dd-head">
+        <div class="dd-date">📅 ${THD(ds)}</div>
+        <div class="dd-tot" style="color:${bal>=0?"var(--green)":"var(--red)"}">${bal>=0?"+":""}฿${fmt(bal)}</div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:6px">รับรวม ฿${fmt(inc)} · จ่ายรวม ฿${fmt(exp)}</div>
+      <div class="split2">
+        <div class="sp sph"><div class="spn">👨 ผัว</div>
+          <div class="spr"><span>รับ</span><span style="color:var(--green)">฿${fmt(hI)}</span></div>
+          <div class="spr"><span>จ่าย</span><span style="color:var(--red)">฿${fmt(hE)}</span></div>
+        </div>
+        <div class="sp spw"><div class="spn">👩 เมีย</div>
+          <div class="spr"><span>รับ</span><span style="color:var(--green)">฿${fmt(wI)}</span></div>
+          <div class="spr"><span>จ่าย</span><span style="color:var(--red)">฿${fmt(wE)}</span></div>
+        </div>
+      </div>
+      ${!dr.length?'<div style="text-align:center;color:var(--muted);font-size:12px;padding:10px">ไม่มีรายการ</div>':
+        dr.map(r=>`<div class="hi" style="margin-bottom:5px;padding:9px 11px;">
+          <div class="hi-top" style="margin-bottom:0">
+            <div>
+              <span class="wtag ${r.who}">${r.who==="h"?"👨 ผัว":"👩 เมีย"}</span>
+              <span class="ctag">${r.cat}</span>
+              ${r.note?`<div style="font-size:11px;color:var(--muted);margin-top:2px">${r.note}</div>`:""}
+              ${r.imgs&&r.imgs.length?`<div class="thmbs">${r.imgs.map(s=>`<img class="thmb" src="${s}" onclick="openIV('${s.replace(/'/g,"\\'")}')">`).join("")}</div>`:""}
+            </div>
+            <div style="font-family:'Kanit',sans-serif;font-size:15px;font-weight:800;color:${r.type==="i"?"var(--green)":"var(--red)"}">
+              ${r.type==="i"?"+":"-"}฿${fmt(r.amount)}
+            </div>
+          </div>
+        </div>`).join("")}
+    </div>`;
+}
+
+function renderMonSum(){
+  const mm=String(cM+1).padStart(2,"0");
+  const mk=`${cY}-${mm}`;
+  const mr=recs.filter(r=>r.date.slice(0,7)===mk);
+  const hI=mr.filter(r=>r.who==="h"&&r.type==="i").reduce((a,r)=>a+r.amount,0);
+  const hE=mr.filter(r=>r.who==="h"&&r.type==="e").reduce((a,r)=>a+r.amount,0);
+  const wI=mr.filter(r=>r.who==="w"&&r.type==="i").reduce((a,r)=>a+r.amount,0);
+  const wE=mr.filter(r=>r.who==="w"&&r.type==="e").reduce((a,r)=>a+r.amount,0);
+  const tI=hI+wI,tE=hE+wE,tB=tI-tE;
+  document.getElementById("hi").textContent="฿"+fmt(hI);
+  document.getElementById("he").textContent="฿"+fmt(hE);
+  document.getElementById("hb").textContent=(hI-hE>=0?"+":"")+"฿"+fmt(hI-hE);
+  document.getElementById("hb").style.color=hI-hE>=0?"var(--blue)":"var(--red)";
+  document.getElementById("wi").textContent="฿"+fmt(wI);
+  document.getElementById("we").textContent="฿"+fmt(wE);
+  document.getElementById("wb").textContent=(wI-wE>=0?"+":"")+"฿"+fmt(wI-wE);
+  document.getElementById("wb").style.color=wI-wE>=0?"var(--pink)":"var(--red)";
+  document.getElementById("ti").textContent="฿"+fmt(tI);
+  document.getElementById("te").textContent="฿"+fmt(tE);
+  document.getElementById("tb").textContent=(tB>=0?"+":"")+"฿"+fmt(tB);
+  document.getElementById("tb").style.color=tB>=0?"var(--green)":"var(--red)";
+  document.getElementById("tb-card").style.borderTopColor=tB>=0?"var(--green)":"var(--red)";
+  document.getElementById("tc").textContent=mr.length;
+}
+
+function renderMonthly(){
+  const bm={};
+  recs.forEach(r=>{const k=r.date.slice(0,7);(bm[k]||(bm[k]=[])).push(r);});
+  const ks=Object.keys(bm).sort().reverse();
+  const el=document.getElementById("monlist");
+  if(!ks.length){el.innerHTML='<div class="card" style="text-align:center;color:var(--muted);padding:24px">ยังไม่มีข้อมูล</div>';return;}
+  el.innerHTML=ks.map(mk=>{
+    const r=bm[mk];
+    const inc=r.filter(x=>x.type==="i").reduce((a,x)=>a+x.amount,0);
+    const exp=r.filter(x=>x.type==="e").reduce((a,x)=>a+x.amount,0);
+    const bal=inc-exp;
+    const hE=r.filter(x=>x.who==="h"&&x.type==="e").reduce((a,x)=>a+x.amount,0);
+    const hI=r.filter(x=>x.who==="h"&&x.type==="i").reduce((a,x)=>a+x.amount,0);
+    const wE=r.filter(x=>x.who==="w"&&x.type==="e").reduce((a,x)=>a+x.amount,0);
+    const wI=r.filter(x=>x.who==="w"&&x.type==="i").reduce((a,x)=>a+x.amount,0);
+    const bw=Math.min(100,Math.max(0,inc>0?(bal/inc)*100:0));
+    return`<div class="mcard">
+      <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+        <div style="font-family:'Kanit',sans-serif;font-weight:700">${tMon(mk)}</div>
+        <span class="pill" style="background:${bal>=0?"rgba(76,175,110,.2)":"rgba(224,92,58,.2)"};color:${bal>=0?"var(--green)":"var(--red)"}">
+          ${bal>=0?"+":""}฿${fmt(bal)}
+        </span>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:7px">
+        รับ ฿${fmt(inc)} · จ่าย ฿${fmt(exp)} · ${r.length} รายการ
+      </div>
+      <div class="prog"><div class="progb" style="width:${bw}%;background:${bal>=0?"var(--green)":"var(--red)"}"></div></div>
+      <div class="split2" style="margin-top:10px">
+        <div class="sp sph"><div class="spn">👨 ผัว</div>
+          <div class="spr"><span>รับ</span><span style="color:var(--green)">฿${fmt(hI)}</span></div>
+          <div class="spr"><span>จ่าย</span><span style="color:var(--red)">฿${fmt(hE)}</span></div>
+        </div>
+        <div class="sp spw"><div class="spn">👩 เมีย</div>
+          <div class="spr"><span>รับ</span><span style="color:var(--green)">฿${fmt(wI)}</span></div>
+          <div class="spr"><span>จ่าย</span><span style="color:var(--red)">฿${fmt(wE)}</span></div>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function updHeader(){
+  const mk=today().slice(0,7);
+  const mr=recs.filter(r=>r.date.slice(0,7)===mk);
+  const bal=mr.filter(r=>r.type==="i").reduce((a,r)=>a+r.amount,0)
+           -mr.filter(r=>r.type==="e").reduce((a,r)=>a+r.amount,0);
+  const el=document.getElementById("hbal");
+  el.textContent=(bal>=0?"+":"")+"฿"+fmt(bal);
+  el.style.color=bal>=0?"var(--green)":"var(--red)";
+}
+
+function buildCSV(){
+  const h="วันที่,ของใคร,ประเภท,หมวดหมู่,จำนวนเงิน,หมายเหตุ,จำนวนรูป";
+  const rows=[...recs].sort((a,b)=>a.date.localeCompare(b.date)).map(r=>
+    [r.date,r.who==="h"?"ผัว":"เมีย",r.type==="i"?"รายรับ":"รายจ่าย",
+     r.cat,r.amount,(r.note||"").replace(/,/g," "),(r.imgs?r.imgs.length:0)].join(",")
+  );
+  return[h,...rows].join("\n");
+}
+function openCSV(){
+  if(!recs.length){alert("ยังไม่มีข้อมูล");return;}
+  document.getElementById("csv-ta").value=buildCSV();
+  document.getElementById("csv-modal").style.display="flex";
+  const b=document.getElementById("cbtn");
+  b.textContent="📋 คัดลอกทั้งหมด";b.style.background="var(--gold)";b.style.color="#0d1b2a";
+}
+function closeCSV(){document.getElementById("csv-modal").style.display="none";}
+function copyCSV(){
+  navigator.clipboard.writeText(buildCSV()).then(()=>{
+    const b=document.getElementById("cbtn");
+    b.textContent="✅ คัดลอกแล้ว!";b.style.background="var(--green)";b.style.color="#fff";
+    setTimeout(()=>{b.textContent="📋 คัดลอกทั้งหมด";b.style.background="var(--gold)";b.style.color="#0d1b2a";},2500);
+  }).catch(()=>alert("กด Ctrl+A แล้ว Ctrl+C ครับ"));
+}
+</script>
+</body>
+</html>
